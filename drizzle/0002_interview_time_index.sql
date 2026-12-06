@@ -1,0 +1,1 @@
+CREATE INDEX `interview_start` ON `interviews` (`start`);

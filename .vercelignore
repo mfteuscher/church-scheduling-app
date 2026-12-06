@@ -1,0 +1,14 @@
+.git/
+.next/
+.env*
+.data/
+.scratch/
+tests/
+test-results/
+playwright-report/
+docs/
+AGENTS.md
+GLOSSARY.md
+.vercel/
+node_modules/
+artifacts/
