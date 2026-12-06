@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OnboardingData } from "@/lib/transitions";
 import { positionTitle } from "@/lib/positions";
@@ -33,18 +33,78 @@ export function Onboarding({
 }) {
   const router = useRouter();
   const [data, setData] = useState(initial),
-    [step, setStep] = useState(initial.draft ? "review" : "schedule"),
+    [step, setStep] = useState(
+      initial.draft
+        ? initial.interviews.length
+          ? "review"
+          : "completing"
+        : "schedule",
+    ),
     [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false),
     [confirm, setConfirm] = useState(false);
   const title = positionTitle(data.position),
     draft = data.draft;
+  useEffect(() => {
+    if (!initial.draft || initial.interviews.length) return;
+    let active = true;
+    async function resume() {
+      try {
+        const result = await requestJson<{ completed: boolean }>(
+          `/api/onboarding/${initial.id}`,
+          {
+            method: "POST",
+            body: JSON.stringify({ action: "completeIfEmpty", payload: {} }),
+          },
+        );
+        if (!active) return;
+        if (result.completed) {
+          router.replace("/dashboard");
+          router.refresh();
+        } else {
+          const updated = await requestJson<OnboardingData>(
+            `/api/onboarding/${initial.id}`,
+          );
+          if (active) {
+            setData(updated);
+            setStep("review");
+          }
+        }
+      } catch (e) {
+        if (active) {
+          setError(messageFor(e));
+          setStep("schedule");
+        }
+      }
+    }
+    void resume();
+    return () => {
+      active = false;
+    };
+  }, [initial.id, initial.draft, initial.interviews.length, router]);
   async function refresh() {
     const updated = await requestJson<OnboardingData>(
       `/api/onboarding/${data.id}`,
     );
+    if (updated.draft && !updated.interviews.length) {
+      const result = await requestJson<{ completed: boolean }>(
+        `/api/onboarding/${data.id}`,
+        {
+          method: "POST",
+          body: JSON.stringify({ action: "completeIfEmpty", payload: {} }),
+        },
+      );
+      if (result.completed) {
+        setStep("completing");
+        router.replace("/dashboard");
+        router.refresh();
+        return;
+      }
+      return refresh();
+    }
     setData(updated);
+    setStep("review");
     setSelected([]);
     setConfirm(false);
   }
@@ -55,15 +115,21 @@ export function Onboarding({
           <p className="eyebrow">Presidency onboarding</p>
           <h1 className="display-title">Set up as {title}</h1>
           <p className="text-sm text-muted-foreground">
-            {step === "schedule"
-              ? "1. Set your availability"
-              : "2. Choose interviews to adopt"}
+            {step === "completing"
+              ? "Completing onboarding…"
+              : step === "schedule"
+                ? "1. Set your availability"
+                : "2. Choose interviews to adopt"}
           </p>
         </div>
         <SignOutButton />
       </div>
       {error && <ErrorMessage message={error} />}
-      {step === "schedule" ? (
+      {step === "completing" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Activating your availability…
+        </p>
+      ) : step === "schedule" ? (
         <ScheduleEditor
           member={{
             id: "onboarding",
@@ -85,18 +151,27 @@ export function Onboarding({
             memberId: "onboarding",
             date,
           }))}
-          onSaved={() => {
-            setStep("review");
-          }}
+          submitLabel={
+            data.interviews.length
+              ? "Save and review interviews"
+              : "Complete onboarding"
+          }
+          onSaved={() => {}}
           onSubmitSchedule={async (payload) => {
-            const result = await requestJson<{ conflicts: number }>(
-              `/api/onboarding/${data.id}`,
-              {
-                method: "POST",
-                body: JSON.stringify({ action: "schedule", payload }),
-              },
-            );
-            await refresh();
+            const result = await requestJson<{
+              conflicts: number;
+              completed: boolean;
+            }>(`/api/onboarding/${data.id}`, {
+              method: "POST",
+              body: JSON.stringify({ action: "schedule", payload }),
+            });
+            if (result.completed) {
+              setStep("completing");
+              router.replace("/dashboard");
+              router.refresh();
+            } else {
+              await refresh();
+            }
             return result;
           }}
         />

@@ -68,6 +68,148 @@ const reviewVersion = (bookings: Awaited<ReturnType<typeof upcoming>>) =>
       ),
     )
     .digest("hex");
+async function finishHandoff(
+  tx: Store,
+  id: string,
+  userId: string,
+  data: { selectedIds: string[]; reviewVersion: string },
+  now: number,
+) {
+  const invite = await invitation(tx, id, userId, now);
+  if (!invite.draft)
+    throw new AppError("Save your availability before finishing onboarding.");
+  const [incoming] = await tx.select().from(user).where(eq(user.id, userId));
+  if (!incoming || incoming.email !== invite.email)
+    throw new AppError("Invitation account does not match.", 403);
+  const [current] = await tx
+    .select()
+    .from(members)
+    .where(
+      and(eq(members.sortOrder, invite.position), eq(members.active, true)),
+    );
+  if ((current?.id || null) !== invite.outgoingId)
+    throw new AppError(
+      "This position has changed. Ask the administrator for a new invitation.",
+      409,
+    );
+  const bookings = await upcoming(tx, invite.outgoingId, now);
+  if (reviewVersion(bookings) !== data.reviewVersion)
+    throw new AppError(
+      "The interview list changed. Review the updated list before completing onboarding.",
+      409,
+    );
+  const known = new Set(bookings.map((i) => i.id));
+  if (data.selectedIds.some((id) => !known.has(id)))
+    throw new AppError("Choose only interviews in the current review.");
+  const draft = scheduleInput.parse(JSON.parse(invite.draft));
+  const [previous] = await tx
+    .select()
+    .from(members)
+    .where(eq(members.email, invite.email));
+  const memberId = previous?.id || randomUUID();
+  if (previous) {
+    const existingBookings = await tx
+      .select()
+      .from(interviews)
+      .where(
+        and(
+          eq(interviews.memberId, previous.id),
+          eq(interviews.status, "confirmed"),
+        ),
+      );
+    if (
+      bookings.some(
+        (i) =>
+          data.selectedIds.includes(i.id) &&
+          existingBookings.some((other) => overlaps(i, other)),
+      )
+    )
+      throw new AppError(
+        "A selected interview overlaps one of your existing interviews. Choose a different set to adopt.",
+        409,
+      );
+  }
+
+  if (current) {
+    await tx
+      .update(members)
+      .set({ active: false })
+      .where(eq(members.id, current.id));
+    const outgoingUsers = await tx
+      .select()
+      .from(user)
+      .where(eq(user.email, current.email));
+    if (outgoingUsers[0])
+      await tx.delete(session).where(eq(session.userId, outgoingUsers[0].id));
+  }
+  const values = {
+    name: incoming.name,
+    email: invite.email,
+    title: positionTitle(invite.position),
+    sortOrder: invite.position,
+    duration: draft.duration,
+    active: true,
+  };
+  if (previous)
+    await tx.update(members).set(values).where(eq(members.id, memberId));
+  else await tx.insert(members).values({ id: memberId, ...values });
+  await tx.delete(availability).where(eq(availability.memberId, memberId));
+  await tx.delete(exceptions).where(eq(exceptions.memberId, memberId));
+  if (draft.windows.length)
+    await tx
+      .insert(availability)
+      .values(draft.windows.map((w) => ({ ...w, id: randomUUID(), memberId })));
+  if (draft.dates.length)
+    await tx.insert(exceptions).values(
+      [...new Set(draft.dates)].map((date) => ({
+        id: randomUUID(),
+        memberId,
+        date,
+      })),
+    );
+  const selected = new Set(data.selectedIds);
+  let canceled = 0;
+  for (const booking of bookings) {
+    if (selected.has(booking.id))
+      await tx
+        .update(interviews)
+        .set({
+          memberId,
+          hostName: incoming.name,
+          hostTitle: values.title,
+          approvedOutsideAvailability: true,
+        })
+        .where(eq(interviews.id, booking.id));
+    else {
+      await tx
+        .update(interviews)
+        .set({ status: "canceled" })
+        .where(eq(interviews.id, booking.id));
+      await tx.insert(cancellationNotices).values({
+        id: randomUUID(),
+        memberId,
+        interviewId: booking.id,
+        createdAt: now,
+      });
+      canceled++;
+    }
+  }
+  await tx
+    .update(invitations)
+    .set({ status: "completed" })
+    .where(eq(invitations.id, id));
+  await tx
+    .update(invitations)
+    .set({ status: "revoked" })
+    .where(
+      and(
+        eq(invitations.position, invite.position),
+        eq(invitations.status, "pending"),
+      ),
+    );
+  return { adopted: selected.size, canceled };
+}
+
 export function createTransitionService(db: Database) {
   return {
     async create(input: unknown, now = Date.now()) {
@@ -246,6 +388,59 @@ export function createTransitionService(db: Database) {
       });
       return { conflicts: 0 };
     },
+    async saveSchedule(
+      id: string,
+      userId: string,
+      input: unknown,
+      now = Date.now(),
+    ) {
+      const data = scheduleInput.parse(input);
+      return db.transaction(async (tx) => {
+        const invite = await invitation(tx, id, userId, now);
+        await tx
+          .update(invitations)
+          .set({ draft: JSON.stringify(data) })
+          .where(eq(invitations.id, id));
+        if ((await upcoming(tx, invite.outgoingId, now)).length)
+          return { conflicts: 0, completed: false };
+        await finishHandoff(
+          tx,
+          id,
+          userId,
+          { selectedIds: [], reviewVersion: reviewVersion([]) },
+          now,
+        );
+        return { conflicts: 0, completed: true };
+      });
+    },
+    async completeIfEmpty(id: string, userId: string, now = Date.now()) {
+      return db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(invitations)
+          .where(eq(invitations.id, id));
+        if (
+          existing?.status === "completed" &&
+          existing.claimedUserId === userId
+        )
+          return { completed: true };
+        const invite = await invitation(tx, id, userId, now);
+        if (!invite.draft)
+          throw new AppError(
+            "Save your availability before finishing onboarding.",
+          );
+        if ((await upcoming(tx, invite.outgoingId, now)).length)
+          return { completed: false };
+        await finishHandoff(
+          tx,
+          id,
+          userId,
+          { selectedIds: [], reviewVersion: reviewVersion([]) },
+          now,
+        );
+        return { completed: true };
+      });
+    },
     async finish(id: string, userId: string, input: unknown, now = Date.now()) {
       const data = z
         .object({
@@ -253,155 +448,7 @@ export function createTransitionService(db: Database) {
           reviewVersion: z.string(),
         })
         .parse(input);
-      return db.transaction(async (tx) => {
-        const invite = await invitation(tx, id, userId, now);
-        if (!invite.draft)
-          throw new AppError(
-            "Save your availability before finishing onboarding.",
-          );
-        const [incoming] = await tx
-          .select()
-          .from(user)
-          .where(eq(user.id, userId));
-        if (!incoming || incoming.email !== invite.email)
-          throw new AppError("Invitation account does not match.", 403);
-        const [current] = await tx
-          .select()
-          .from(members)
-          .where(
-            and(
-              eq(members.sortOrder, invite.position),
-              eq(members.active, true),
-            ),
-          );
-        if ((current?.id || null) !== invite.outgoingId)
-          throw new AppError(
-            "This position has changed. Ask the administrator for a new invitation.",
-            409,
-          );
-        const bookings = await upcoming(tx, invite.outgoingId, now);
-        if (reviewVersion(bookings) !== data.reviewVersion)
-          throw new AppError(
-            "The interview list changed. Review the updated list before completing onboarding.",
-            409,
-          );
-        const known = new Set(bookings.map((i) => i.id));
-        if (data.selectedIds.some((id) => !known.has(id)))
-          throw new AppError("Choose only interviews in the current review.");
-        const draft = scheduleInput.parse(JSON.parse(invite.draft));
-        const [previous] = await tx
-          .select()
-          .from(members)
-          .where(eq(members.email, invite.email));
-        const memberId = previous?.id || randomUUID();
-        if (previous) {
-          const existingBookings = await tx
-            .select()
-            .from(interviews)
-            .where(
-              and(
-                eq(interviews.memberId, previous.id),
-                eq(interviews.status, "confirmed"),
-              ),
-            );
-          if (
-            bookings.some(
-              (i) =>
-                data.selectedIds.includes(i.id) &&
-                existingBookings.some((other) => overlaps(i, other)),
-            )
-          )
-            throw new AppError(
-              "A selected interview overlaps one of your existing interviews. Choose a different set to adopt.",
-              409,
-            );
-        }
-
-        if (current) {
-          await tx
-            .update(members)
-            .set({ active: false })
-            .where(eq(members.id, current.id));
-          const outgoingUsers = await tx
-            .select()
-            .from(user)
-            .where(eq(user.email, current.email));
-          if (outgoingUsers[0])
-            await tx
-              .delete(session)
-              .where(eq(session.userId, outgoingUsers[0].id));
-        }
-        const values = {
-          name: incoming.name,
-          email: invite.email,
-          title: positionTitle(invite.position),
-          sortOrder: invite.position,
-          duration: draft.duration,
-          active: true,
-        };
-        if (previous)
-          await tx.update(members).set(values).where(eq(members.id, memberId));
-        else await tx.insert(members).values({ id: memberId, ...values });
-        await tx
-          .delete(availability)
-          .where(eq(availability.memberId, memberId));
-        await tx.delete(exceptions).where(eq(exceptions.memberId, memberId));
-        if (draft.windows.length)
-          await tx
-            .insert(availability)
-            .values(
-              draft.windows.map((w) => ({ ...w, id: randomUUID(), memberId })),
-            );
-        if (draft.dates.length)
-          await tx.insert(exceptions).values(
-            [...new Set(draft.dates)].map((date) => ({
-              id: randomUUID(),
-              memberId,
-              date,
-            })),
-          );
-        const selected = new Set(data.selectedIds);
-        let canceled = 0;
-        for (const booking of bookings) {
-          if (selected.has(booking.id))
-            await tx
-              .update(interviews)
-              .set({
-                memberId,
-                hostName: incoming.name,
-                hostTitle: values.title,
-                approvedOutsideAvailability: true,
-              })
-              .where(eq(interviews.id, booking.id));
-          else {
-            await tx
-              .update(interviews)
-              .set({ status: "canceled" })
-              .where(eq(interviews.id, booking.id));
-            await tx.insert(cancellationNotices).values({
-              id: randomUUID(),
-              memberId,
-              interviewId: booking.id,
-              createdAt: now,
-            });
-            canceled++;
-          }
-        }
-        await tx
-          .update(invitations)
-          .set({ status: "completed" })
-          .where(eq(invitations.id, id));
-        await tx
-          .update(invitations)
-          .set({ status: "revoked" })
-          .where(
-            and(
-              eq(invitations.position, invite.position),
-              eq(invitations.status, "pending"),
-            ),
-          );
-        return { adopted: selected.size, canceled };
-      });
+      return db.transaction((tx) => finishHandoff(tx, id, userId, data, now));
     },
   };
 }

@@ -249,3 +249,98 @@ it("can adopt none, keeps old records archived, and never inherits the outgoing 
   expect(snapshot.members).toHaveLength(3);
   expect(snapshot.members.some((m) => m.id === "m1")).toBe(false);
 });
+
+it("saving availability completes a vacant position without an adoption review", async () => {
+  await ctx.db.delete(members).where(eq(members.id, "m1"));
+  const item = await incoming();
+  const result = await item.service.saveSchedule(
+    item.id,
+    item.userId,
+    {
+      memberId: "onboarding",
+      duration: 20,
+      windows: [{ weekday: 1, startMinute: 1080, endMinute: 1200 }],
+      dates: ["2026-12-08"],
+    },
+    now,
+  );
+  expect(result).toEqual({ conflicts: 0, completed: true });
+  const access = await accessForEmail(ctx.db, "new@example.com");
+  expect(access?.role).toBe("presidency");
+  const snapshot = await createSchedulingService(ctx.db).snapshot();
+  expect(
+    snapshot.availability.filter((w) => w.memberId === access?.memberId),
+  ).toMatchObject([{ weekday: 1, startMinute: 1080, endMinute: 1200 }]);
+  expect(
+    snapshot.exceptions.filter((e) => e.memberId === access?.memberId),
+  ).toMatchObject([{ date: "2026-12-08" }]);
+  expect(await ctx.db.select().from(cancellationNotices)).toHaveLength(0);
+  await expect(
+    item.service.onboarding(item.id, item.userId, now),
+  ).rejects.toThrow("no longer available");
+});
+
+it("saving a schedule with upcoming interviews keeps the adoption review and outgoing access", async () => {
+  await createSchedulingService(ctx.db).book(
+    { firstName: "Review", lastName: "Me", start, memberId: "m1" },
+    now,
+  );
+  const item = await incoming();
+  const result = await item.service.saveSchedule(
+    item.id,
+    item.userId,
+    { memberId: "onboarding", duration: 10, windows: [], dates: [] },
+    now,
+  );
+  expect(result).toEqual({ conflicts: 0, completed: false });
+  expect(await accessForEmail(ctx.db, "new@example.com")).toBeNull();
+  expect(await accessForEmail(ctx.db, "first@example.com")).not.toBeNull();
+  expect(
+    (await item.service.onboarding(item.id, item.userId, now)).draft,
+  ).not.toBeNull();
+});
+
+it("resuming a saved schedule completes when only past or canceled interviews remain", async () => {
+  const bookings = createSchedulingService(ctx.db);
+  await bookings.book(
+    { firstName: "Past", lastName: "Person", start, memberId: "m1" },
+    now,
+  );
+  const canceled = await bookings.book(
+    {
+      firstName: "Canceled",
+      lastName: "Person",
+      start: start + 20 * MINUTE,
+      memberId: "m1",
+    },
+    now,
+  );
+  await bookings.edit({ token: canceled.token }, { action: "cancel" });
+  const item = await incoming();
+  await draft(item);
+  expect(
+    await item.service.completeIfEmpty(
+      item.id,
+      item.userId,
+      start + 10 * MINUTE,
+    ),
+  ).toEqual({ completed: true });
+  expect(await accessForEmail(ctx.db, "new@example.com")).not.toBeNull();
+  expect(await accessForEmail(ctx.db, "first@example.com")).toBeNull();
+  expect(await ctx.db.select().from(cancellationNotices)).toHaveLength(0);
+});
+
+it("rechecks for new interviews before automatically completing a saved draft", async () => {
+  const item = await incoming();
+  await draft(item);
+  await createSchedulingService(ctx.db).book(
+    { firstName: "New", lastName: "Booking", start, memberId: "m1" },
+    now,
+  );
+  expect(await item.service.completeIfEmpty(item.id, item.userId, now)).toEqual(
+    { completed: false },
+  );
+  expect(await accessForEmail(ctx.db, "new@example.com")).toBeNull();
+  expect(await accessForEmail(ctx.db, "first@example.com")).not.toBeNull();
+  expect(await ctx.db.select().from(cancellationNotices)).toHaveLength(0);
+});

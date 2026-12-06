@@ -1,7 +1,7 @@
 // Isolated browser-test fixture. Never imported by application code.
 import { provisionPasswordAccount } from "../src/lib/password-accounts";
 import { spawn } from "node:child_process";
-import { availability, session, user } from "../src/db/schema";
+import { availability, invitations, session, user } from "../src/db/schema";
 import { fixture } from "./fixtures";
 const ctx = await fixture();
 const now = new Date();
@@ -21,6 +21,12 @@ for (const person of [
   { id: "admin", email: "michael@example.com", name: "Michael Admin" },
   { id: "presidency", email: "first@example.com", name: "John First" },
   { id: "stranger", email: "stranger@example.com", name: "Stranger" },
+  { id: "resuming", email: "resuming@example.com", name: "Resuming Member" },
+  {
+    id: "new-onboarding",
+    email: "no-adoption@example.com",
+    name: "No Adoption Member",
+  },
 ]) {
   await ctx.db
     .insert(user)
@@ -34,6 +40,23 @@ for (const person of [
     updatedAt: now,
   });
 }
+await ctx.db.insert(invitations).values({
+  id: "saved-onboarding",
+  position: 0,
+  email: "resuming@example.com",
+  tokenHash: "browser-fixture-saved-invitation",
+  outgoingId: "m1",
+  claimedUserId: "resuming",
+  status: "pending",
+  createdAt: now.getTime(),
+  expiresAt: now.getTime() + 7 * 86400000,
+  draft: JSON.stringify({
+    memberId: "onboarding",
+    duration: 20,
+    windows: [{ weekday: 1, startMinute: 480, endMinute: 540 }],
+    dates: [],
+  }),
+});
 process.env.ADMIN_EMAILS = "michael@example.com,password@example.com";
 await provisionPasswordAccount(ctx.db, {
   name: "Password Admin",

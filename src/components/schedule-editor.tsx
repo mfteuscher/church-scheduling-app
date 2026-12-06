@@ -42,11 +42,13 @@ export function ScheduleEditor({
   exceptions,
   onSaved,
   onSubmitSchedule,
+  submitLabel,
 }: {
   member: Member;
   availability: Availability[];
   exceptions: AvailabilityException[];
   onSaved: () => void;
+  submitLabel?: string;
   onSubmitSchedule?: (payload: {
     memberId: string;
     duration: number;
@@ -419,9 +421,10 @@ export function ScheduleEditor({
             <Save data-icon="inline-start" />
             {pending
               ? "Saving…"
-              : onSubmitSchedule
-                ? "Save and review interviews"
-                : "Save availability"}
+              : submitLabel ||
+                (onSubmitSchedule
+                  ? "Save and review interviews"
+                  : "Save availability")}
           </Button>
         </CardFooter>
       </Card>

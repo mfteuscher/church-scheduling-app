@@ -96,7 +96,7 @@ The application supports these presidency transition requirements:
 
 - Invitations are single-use, revocable, expire after seven days, and target a fixed position and recipient email.
 - Replacements take effect only after onboarding is complete. The outgoing holder retains access until that point.
-- Incoming holders create their own credentials or sign in to an existing account, then save their availability and select interviews to adopt.
+- Incoming holders create their own credentials or sign in to an existing account, then save their availability and select interviews to adopt. If no upcoming interviews require adoption, saving availability completes onboarding immediately; returning to an already-saved draft also completes automatically when the list is empty. The server rechecks the list atomically before activating the incoming holder.
 - Selected interviews transfer at the same booked times, including times outside regular hours. These are approved one-off exceptions, not availability conflicts.
 - Unselected future interviews are canceled automatically. Current presidency members receive an informational note listing the people to text, and can mark each as texted. These cancellations are not admin conflict flags.
 - No automatic texts or emails are sent. Existing attendee private links remain valid and show cancellations or the new host.
