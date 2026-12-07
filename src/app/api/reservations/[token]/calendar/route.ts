@@ -21,7 +21,7 @@ export async function GET(
       booking.hostName ||
         snapshot.members.find((m) => m.id === booking.memberId)!.name,
       `${origin}/reservation/${token}`,
-      process.env.CHURCH_LOCATION || "Church meetinghouse",
+      process.env.CHURCH_LOCATION || "142nd Ward Chapel",
     );
     return new Response(content, {
       headers: {

@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { createSchedulingService } from "@/lib/service";
 import { currentTime } from "@/lib/time";
 import { AppError } from "@/lib/errors";
-import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { SiteHeader } from "@/components/site-header";
 import { ReservationPanel } from "@/components/reservation-panel";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -44,14 +44,13 @@ export default async function ReservationPage({
             duration: member.duration,
           }}
           token={token}
-          location={process.env.CHURCH_LOCATION || "Church meetinghouse"}
+          location={process.env.CHURCH_LOCATION || "142nd Ward Chapel"}
           editable={
             booking.status === "confirmed" && booking.start > currentTime()
           }
           created={(await searchParams).created === "1"}
         />
       </main>
-      <SiteFooter />
     </div>
   );
 }

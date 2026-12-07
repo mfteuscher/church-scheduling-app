@@ -10,7 +10,7 @@ Production URL: **https://142eldersquoruminterviews.vercel.app**. Vercel project
 - Turso SQLite/libSQL, with Drizzle for queries and versioned migrations.
 - Better Auth with username/password sign-in, optional Google sign-in, and server-side access checks.
 - shadcn/ui initialized with **`--base ui-sdk`** (`ui-sdk-nova`).
-- Geist for interface text and Libre Baskerville for serif headings. The latter is a classic alternative to the Church's McKay serif; no proprietary Church fonts or official branding assets are bundled.
+- Geist for interface text and Libre Baskerville for serif headings and accents, with white surfaces and restrained blue accents. No proprietary Church fonts or official branding assets are bundled.
 
 ## Configure and run locally
 

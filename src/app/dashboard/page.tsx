@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   return (
     <Dashboard
       staff={staff}
-      location={process.env.CHURCH_LOCATION || "Church meetinghouse"}
+      location={process.env.CHURCH_LOCATION || "142nd Ward Chapel"}
     />
   );
 }

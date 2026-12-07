@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { Geist, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
-const sans = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const sans = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+  display: "swap",
+});
 const serif = Libre_Baskerville({
   variable: "--font-libre-baskerville",
   subsets: ["latin"],
   weight: ["400", "700"],
+  display: "swap",
 });
 export const metadata: Metadata = {
   title: {

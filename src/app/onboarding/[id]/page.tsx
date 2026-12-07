@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { createTransitionService } from "@/lib/transitions";
 import { authenticatedUser } from "@/lib/staff";
 import { AppError } from "@/lib/errors";
-import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { SiteHeader } from "@/components/site-header";
 import { ErrorMessage } from "@/components/feedback";
 import { Onboarding } from "@/components/onboarding";
 export const dynamic = "force-dynamic";
@@ -35,7 +35,6 @@ export default async function OnboardingPage({
           <Onboarding initial={data} name={identity.name} />
         )}
       </main>
-      <SiteFooter />
     </div>
   );
 }

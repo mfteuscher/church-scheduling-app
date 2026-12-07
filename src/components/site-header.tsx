@@ -1,30 +1,27 @@
 import Link from "next/link";
-import { ArrowUpRight, Church } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 export function SiteHeader({ dashboard = false }: { dashboard?: boolean }) {
   return (
-    <header className="border-b border-border bg-card/70">
-      <div className="page-shell flex min-h-22 items-center justify-between gap-4 py-5">
+    <header className="border-b border-border bg-card">
+      <div className="page-shell flex min-h-20 items-center justify-between gap-4 py-4">
         <Link
           href="/"
-          className="flex items-center gap-3"
+          className="flex items-center gap-3 no-underline"
           aria-label="Elders Quorum home"
         >
-          <span className="flex size-11 items-center justify-center rounded-full border border-border text-primary">
-            <Church className="size-5" strokeWidth={1.3} />
-          </span>
           <span className="flex flex-col gap-0.5">
-            <span className="whitespace-nowrap font-serif text-base sm:text-lg">
+            <span className="font-serif text-base font-normal leading-tight sm:text-lg">
               Elders Quorum
             </span>
-            <span className="text-[9px] uppercase tracking-[0.12em] sm:text-[10px] sm:tracking-[0.2em] text-muted-foreground">
+            <span className="text-xs text-muted-foreground sm:text-sm">
               Interview scheduling
             </span>
           </span>
         </Link>
         <Link
           href={dashboard ? "/" : "/dashboard"}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
+          className={buttonVariants({ variant: "outline", size: "default" })}
         >
           {dashboard ? (
             "Booking page"
@@ -38,13 +35,5 @@ export function SiteHeader({ dashboard = false }: { dashboard?: boolean }) {
         </Link>
       </div>
     </header>
-  );
-}
-export function SiteFooter() {
-  return (
-    <footer className="page-shell mt-auto flex flex-wrap items-center justify-between gap-3 py-8 text-xs text-muted-foreground">
-      <span>Elders Quorum interviews</span>
-      <span>All times shown in Mountain Time</span>
-    </footer>
   );
 }

@@ -92,7 +92,7 @@ const child = spawn(
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       ADMIN_EMAILS: "michael@example.com,password@example.com",
-      CHURCH_LOCATION: "Utah Meetinghouse",
+      CHURCH_LOCATION: "142nd Ward Chapel",
     },
   },
 );

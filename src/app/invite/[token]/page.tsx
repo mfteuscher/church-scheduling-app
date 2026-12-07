@@ -2,7 +2,7 @@ import { getDb } from "@/db";
 import { createTransitionService } from "@/lib/transitions";
 import { authenticatedUser } from "@/lib/staff";
 import { AppError } from "@/lib/errors";
-import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { SiteHeader } from "@/components/site-header";
 import { InvitationClaim } from "@/components/invitation-claim";
 import { ErrorMessage } from "@/components/feedback";
 export const dynamic = "force-dynamic";
@@ -37,7 +37,6 @@ export default async function InvitationPage({
           />
         )}
       </main>
-      <SiteFooter />
     </div>
   );
 }

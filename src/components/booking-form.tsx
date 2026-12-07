@@ -83,7 +83,6 @@ export function BookingForm({
   }, [date, member, revision, editToken, editId]);
   const activeDate = date || data.days[0] || today;
   const slot = data.slots.find((s) => String(s.start) === selected);
-  const selectedMember = data.members.find((m) => m.id === slot?.memberId);
   function refresh() {
     setLoading(true);
     setSelected("");
@@ -140,9 +139,12 @@ export function BookingForm({
         <Card className="[--card-spacing:--spacing(6)]">
           <CardHeader>
             <CardTitle>
-              <span className="flex items-center gap-3">
-                <span className="step-number">1</span>Choose a day & time
-              </span>
+              <h2 className="flex items-center gap-3">
+                <span className="step-number" aria-hidden="true">
+                  1
+                </span>
+                Choose a day & time
+              </h2>
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
@@ -251,15 +253,17 @@ export function BookingForm({
         <Card className="[--card-spacing:--spacing(6)]">
           <CardHeader>
             <CardTitle>
-              <span className="flex items-center gap-3">
-                <span className="step-number">2</span>
+              <h2 className="flex items-center gap-3">
+                <span className="step-number" aria-hidden="true">
+                  2
+                </span>
                 {edit || staffEdit ? "Confirm the change" : "Your details"}
-              </span>
+              </h2>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={submit} className="flex flex-col gap-6">
-              <div className="flex flex-col gap-3 rounded-lg bg-secondary p-4 text-sm">
+              <div className="flex flex-col gap-3 rounded-md bg-secondary p-4 text-sm">
                 <p className="font-medium">
                   {slot
                     ? dateLabel(localDate(slot.start))
@@ -324,13 +328,6 @@ export function BookingForm({
                   : "Confirm interview"}
                 <ArrowRight data-icon="inline-end" />
               </Button>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {slot && selectedMember
-                  ? `You'll meet with ${selectedMember.name}. `
-                  : ""}
-                Save the private edit link on your confirmation page to make
-                changes later.
-              </p>
             </form>
           </CardContent>
         </Card>

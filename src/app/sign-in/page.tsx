@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { currentStaff, authenticatedUser } from "@/lib/staff";
 import { authConfigured, googleConfigured } from "@/lib/auth";
 import { SignInButton, PasswordSignIn } from "@/components/sign-in-button";
-import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { SiteHeader } from "@/components/site-header";
 import {
   Card,
   CardHeader,
@@ -70,7 +70,6 @@ export default async function SignInPage({
           </CardContent>
         </Card>
       </main>
-      <SiteFooter />
     </div>
   );
 }
