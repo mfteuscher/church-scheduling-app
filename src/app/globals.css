@@ -192,3 +192,38 @@
     @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-medium text-primary;
   }
 }
+
+/* iOS sizes date and time inputs from the native widget, which ignores height and spills out of a narrow grid. */
+.temporal-input {
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-min-logical-width: 0;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  max-height: 2.75rem;
+  line-height: normal;
+}
+
+.temporal-input::-webkit-date-and-time-value {
+  min-height: 0;
+  margin: 0;
+  text-align: start;
+}
+
+.temporal-input::-webkit-datetime-edit,
+.temporal-input::-webkit-datetime-edit-fields-wrapper {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 0;
+  line-height: normal;
+  color: inherit;
+}
+
+.temporal-input::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}

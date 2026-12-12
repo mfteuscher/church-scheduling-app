@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import { Plus, Trash2, Save } from "lucide-react";
+import { Plus, Trash2, Save, Calendar } from "lucide-react";
 import type { Availability, AvailabilityException, Member } from "@/db/schema";
 import { requestJson, messageFor } from "@/lib/client";
 import { localDate } from "@/lib/time";
@@ -207,9 +207,10 @@ export function ScheduleEditor({
                         day.ranges.map((range, index) => (
                           <FieldGroup
                             key={range.key}
-                            className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
+                            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
                           >
                             <Field
+                              className="min-w-0"
                               data-invalid={
                                 invalidDay === day.weekday || undefined
                               }
@@ -256,6 +257,7 @@ export function ScheduleEditor({
                               –
                             </span>
                             <Field
+                              className="min-w-0"
                               data-invalid={
                                 invalidDay === day.weekday || undefined
                               }
@@ -369,21 +371,29 @@ export function ScheduleEditor({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <FieldGroup className="flex-row items-end">
-            <Field>
+            <Field className="min-w-0">
               <FieldLabel htmlFor={`${prefix}-exception`}>
                 Unavailable date
               </FieldLabel>
-              <Input
-                id={`${prefix}-exception`}
-                type="date"
-                min={today}
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-              />
+              <div className="relative min-w-0">
+                <Input
+                  id={`${prefix}-exception`}
+                  className="pr-9"
+                  type="date"
+                  min={today}
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                />
+                <Calendar
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+              </div>
             </Field>
             <Button
               variant="outline"
               type="button"
+              className="h-11 shrink-0"
               disabled={!date || dates.includes(date)}
               onClick={() => {
                 changed();

@@ -441,9 +441,32 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  const startBox = (await page
+    .getByLabel("Monday range 1 start", { exact: true })
+    .boundingBox())!;
+  const endBox = (await page
+    .getByLabel("Monday range 1 end", { exact: true })
+    .boundingBox())!;
+  const dateBox = (await page
+    .getByLabel("Unavailable date", { exact: true })
+    .boundingBox())!;
+  const addBox = (await page
+    .getByRole("button", { name: "Add", exact: true })
+    .boundingBox())!;
+  const cardBox = await page.evaluate(() => {
+    const card = document
+      .querySelector('[aria-label="Monday range 1 start"]')
+      ?.closest("[data-slot=card]");
+    const rect = card!.getBoundingClientRect();
+    return { left: rect.left, right: rect.right };
+  });
+  expect(startBox.width).toBeGreaterThan(100);
+  expect(endBox.x).toBeGreaterThan(startBox.x + startBox.width + 4);
+  expect(startBox.x).toBeGreaterThanOrEqual(cardBox.left + 8);
+  expect(endBox.x + endBox.width).toBeLessThanOrEqual(cardBox.right - 8);
+  expect(dateBox.x + dateBox.width).toBeLessThan(addBox.x);
+  expect(Math.abs(dateBox.height - addBox.height)).toBeLessThanOrEqual(1);
   expect(
-    (await page
-      .getByLabel("Monday range 1 start", { exact: true })
-      .boundingBox())!.width,
-  ).toBeGreaterThan(100);
+    Math.abs(dateBox.y + dateBox.height - (addBox.y + addBox.height)),
+  ).toBeLessThanOrEqual(1);
 });
