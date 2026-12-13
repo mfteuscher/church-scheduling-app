@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { Plus, Trash2, Save } from "lucide-react";
 import type { Availability, AvailabilityException, Member } from "@/db/schema";
 import { requestJson, messageFor } from "@/lib/client";
@@ -40,6 +40,7 @@ import {
 import { ErrorMessage } from "./feedback";
 export function ScheduleEditor({
   member,
+  memberSelector,
   availability,
   exceptions,
   onSaved,
@@ -47,6 +48,7 @@ export function ScheduleEditor({
   submitLabel,
 }: {
   member: Member;
+  memberSelector?: ReactNode;
   availability: Availability[];
   exceptions: AvailabilityException[];
   onSaved: () => void;
@@ -127,6 +129,15 @@ export function ScheduleEditor({
         }
       }}
     >
+      {memberSelector && (
+        <div className="flex items-end justify-between gap-3">
+          {memberSelector}
+          <Button type="submit" disabled={pending} className="h-11 max-sm:px-3">
+            <Save data-icon="inline-start" className="max-sm:hidden" />
+            {pending ? "Saving…" : "Save availability"}
+          </Button>
+        </div>
+      )}
       {error && <ErrorMessage message={error} />}
       {success && (
         <Alert>
@@ -411,17 +422,19 @@ export function ScheduleEditor({
               ))}
           </div>
         </CardContent>
-        <CardFooter>
-          <Button type="submit" disabled={pending}>
-            <Save data-icon="inline-start" />
-            {pending
-              ? "Saving…"
-              : submitLabel ||
-                (onSubmitSchedule
-                  ? "Save and review interviews"
-                  : "Save availability")}
-          </Button>
-        </CardFooter>
+        {!memberSelector && (
+          <CardFooter>
+            <Button type="submit" disabled={pending}>
+              <Save data-icon="inline-start" />
+              {pending
+                ? "Saving…"
+                : submitLabel ||
+                  (onSubmitSchedule
+                    ? "Save and review interviews"
+                    : "Save availability")}
+            </Button>
+          </CardFooter>
+        )}
       </Card>
     </form>
   );

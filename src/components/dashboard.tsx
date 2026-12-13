@@ -469,39 +469,37 @@ export function Dashboard({
               ))}
             </>
           )}
-          {data && section === "availability" && (
-            <>
-              <Field className="max-w-sm">
-                <FieldLabel htmlFor="scheduleMember">Schedule for</FieldLabel>
-                <NativeSelect
-                  className="w-full"
-                  id="scheduleMember"
-                  value={activeMember}
-                  onChange={(e) => setScheduleMember(e.target.value)}
-                >
-                  {data.members
-                    .filter((m) => m.active)
-                    .map((m) => (
-                      <NativeSelectOption key={m.id} value={m.id}>
-                        {m.name}
-                      </NativeSelectOption>
-                    ))}
-                </NativeSelect>
-              </Field>
-              {member && (
-                <ScheduleEditor
-                  key={member.id}
-                  member={member}
-                  availability={data.availability.filter(
-                    (a) => a.memberId === member.id,
-                  )}
-                  exceptions={data.exceptions.filter(
-                    (e) => e.memberId === member.id,
-                  )}
-                  onSaved={() => void load()}
-                />
+          {data && section === "availability" && member && (
+            <ScheduleEditor
+              key={member.id}
+              memberSelector={
+                <Field className="min-w-0 max-w-sm">
+                  <FieldLabel htmlFor="scheduleMember">Schedule for</FieldLabel>
+                  <NativeSelect
+                    className="w-full"
+                    id="scheduleMember"
+                    value={activeMember}
+                    onChange={(e) => setScheduleMember(e.target.value)}
+                  >
+                    {data.members
+                      .filter((m) => m.active)
+                      .map((m) => (
+                        <NativeSelectOption key={m.id} value={m.id}>
+                          {m.name}
+                        </NativeSelectOption>
+                      ))}
+                  </NativeSelect>
+                </Field>
+              }
+              member={member}
+              availability={data.availability.filter(
+                (a) => a.memberId === member.id,
               )}
-            </>
+              exceptions={data.exceptions.filter(
+                (e) => e.memberId === member.id,
+              )}
+              onSaved={() => void load()}
+            />
           )}
           {section === "account" && <AccountSettings />}
           {data && section === "settings" && staff.role === "admin" && (
