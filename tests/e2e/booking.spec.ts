@@ -449,6 +449,16 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await page
     .getByRole("button", { name: "Remove Monday range 3", exact: true })
     .click();
+  const timeField = page.getByLabel("Monday range 1 start", { exact: true });
+  const clock = timeField.locator("svg");
+  await page.setViewportSize({ width: 359, height: 844 });
+  await expect(clock).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 844 });
+  await expect(clock).toBeVisible();
+  await expect(clock).toHaveCSS("width", "16px");
+  expect(
+    await timeField.evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(

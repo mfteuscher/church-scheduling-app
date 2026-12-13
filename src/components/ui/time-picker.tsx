@@ -113,7 +113,7 @@ export function TimePicker({
     >
       {value ? display : "Pick time"}
       <Clock3
-        className="hidden size-4 shrink-0 text-muted-foreground @[18rem]:block"
+        className="hidden size-4 shrink-0 text-muted-foreground min-[360px]:block"
         aria-hidden
       />
     </Trigger>
