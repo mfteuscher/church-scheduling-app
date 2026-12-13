@@ -69,7 +69,7 @@ export function ReservationPanel({
       <Card className="mx-auto w-full max-w-2xl [--card-spacing:--spacing(7)]">
         <CardHeader>
           <div className="mb-3 flex items-center justify-between gap-4">
-            <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-primary">
+            <span className="bg-secondary text-primary flex size-12 items-center justify-center rounded-full">
               {booking.status === "canceled" ? (
                 <X className="size-5" />
               ) : (
@@ -98,7 +98,7 @@ export function ReservationPanel({
             <p className="text-lg">
               {formatTime(booking.start)} – {formatTime(booking.end)}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Mountain Time · {(booking.end - booking.start) / MINUTE} minutes
             </p>
           </div>
@@ -110,7 +110,7 @@ export function ReservationPanel({
             <dt className="text-muted-foreground">Meeting with</dt>
             <dd>
               {member.name}
-              <span className="block text-xs text-muted-foreground">
+              <span className="text-muted-foreground block text-xs">
                 {member.title}
               </span>
             </dd>
@@ -227,7 +227,7 @@ export function ReservationPanel({
             </Alert>
           )}
           {!editable && booking.status === "confirmed" && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               This interview has started. Contact the presidency to make
               changes.
             </p>

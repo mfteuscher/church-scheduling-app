@@ -51,25 +51,21 @@ describe("booking and database invariants", () => {
       now,
     );
     await expect(
-      ctx.db
-        .insert(interviews)
-        .values({
-          ...booking,
-          id: "overlap",
-          tokenHash: "other",
-          start: start + 5 * MINUTE,
-          end: start + 20 * MINUTE,
-        }),
-    ).rejects.toThrow();
-    await ctx.db
-      .insert(interviews)
-      .values({
+      ctx.db.insert(interviews).values({
         ...booking,
-        id: "adjacent",
-        tokenHash: "adjacent",
-        start: booking.end,
-        end: booking.end + 10 * MINUTE,
-      });
+        id: "overlap",
+        tokenHash: "other",
+        start: start + 5 * MINUTE,
+        end: start + 20 * MINUTE,
+      }),
+    ).rejects.toThrow();
+    await ctx.db.insert(interviews).values({
+      ...booking,
+      id: "adjacent",
+      tokenHash: "adjacent",
+      start: booking.end,
+      end: booking.end + 10 * MINUTE,
+    });
   });
   it("does not allow a conflicting update to move an interview over another", async () => {
     const service = createSchedulingService(ctx.db);

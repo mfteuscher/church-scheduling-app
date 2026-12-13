@@ -83,16 +83,14 @@ it("resets a member password and revokes previous sessions", async () => {
     .select()
     .from(user)
     .where(eq(user.email, input.email));
-  await ctx.db
-    .insert(session)
-    .values({
-      id: "old-session",
-      token: "old-token",
-      userId: john.id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      expiresAt: new Date(Date.now() + 3600000),
-    });
+  await ctx.db.insert(session).values({
+    id: "old-session",
+    token: "old-token",
+    userId: john.id,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    expiresAt: new Date(Date.now() + 3600000),
+  });
   await provisionPasswordAccount(ctx.db, {
     ...input,
     password: "new-test-password-456",

@@ -52,7 +52,7 @@ function Column({
   return (
     <RadioGroup
       ref={ref}
-      className="relative block h-[min(55dvh,15rem)] flex-1 overflow-y-auto overscroll-contain px-1.5 [scrollbar-width:none] sm:h-[min(50dvh,12.5rem)]"
+      className="relative block h-[min(55dvh,15rem)] flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-1.5 sm:h-[min(50dvh,12.5rem)]"
       aria-label={name}
       value={value}
       onValueChange={(v) => {
@@ -63,7 +63,7 @@ function Column({
         <Radio
           key={x}
           value={x}
-          className="flex h-12 w-full cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-base text-foreground tabular-nums shadow-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-primary data-checked:text-primary-foreground sm:h-10"
+          className="text-foreground hover:bg-muted focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground flex h-12 w-full cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-base tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-inset sm:h-10"
         >
           {x}
         </Radio>
@@ -109,11 +109,11 @@ export function TimePicker({
       aria-description={value ? display : "Pick a time"}
       aria-invalid={invalid || undefined}
       type="button"
-      className="flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-md border border-input bg-card px-1 @[18rem]:px-2 text-sm whitespace-nowrap tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-expanded:ring-2 aria-expanded:ring-ring"
+      className="border-input bg-card hover:bg-muted focus-visible:ring-ring aria-invalid:border-destructive aria-expanded:ring-ring flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-md border px-1 text-sm whitespace-nowrap tabular-nums focus-visible:ring-2 aria-expanded:ring-2 @[18rem]:px-2"
     >
       {value ? display : "Pick time"}
       <Clock3
-        className="hidden size-4 shrink-0 text-muted-foreground min-[360px]:block"
+        className="text-muted-foreground hidden size-4 shrink-0 min-[360px]:block"
         aria-hidden
       />
     </Trigger>
@@ -163,10 +163,10 @@ export function TimePicker({
     <Drawer side="bottom">
       {trigger}
       <DrawerBackdrop className="fixed inset-0 z-50 bg-black/40" />
-      <DrawerContent className="fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col gap-3 overflow-y-auto rounded-t-2xl bg-popover px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-lg">
+      <DrawerContent className="bg-popover text-popover-foreground fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col gap-3 overflow-y-auto rounded-t-2xl px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg">
         <DrawerHandle
           aria-label="Resize"
-          className="mx-auto h-1.5 w-10 rounded-full bg-input"
+          className="bg-input mx-auto h-1.5 w-10 rounded-full"
         />
         {panel}
       </DrawerContent>

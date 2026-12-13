@@ -71,7 +71,7 @@ export function InvitationClaim({
             </Button>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Sign in to your existing account to accept this invitation.
               </p>
               <Link
@@ -131,7 +131,7 @@ export function InvitationClaim({
                 />
               </Field>
             </FieldGroup>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Use at least 12 characters. Next, set your availability and review
               upcoming interviews.
             </p>

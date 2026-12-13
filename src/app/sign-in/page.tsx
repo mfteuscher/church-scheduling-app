@@ -38,7 +38,7 @@ export default async function SignInPage({
         <Card className="w-full max-w-md [--card-spacing:--spacing(7)]">
           <CardHeader>
             <ShieldCheck
-              className="mb-4 size-8 text-primary"
+              className="text-primary mb-4 size-8"
               strokeWidth={1.3}
             />
             <CardTitle>

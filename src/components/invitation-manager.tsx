@@ -157,7 +157,7 @@ export function InvitationManager({
                     />
                   </Field>
                 </FieldGroup>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   {member
                     ? "The current member keeps access until the replacement completes onboarding."
                     : "The incoming member will set up their own account and availability."}

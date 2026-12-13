@@ -13,7 +13,7 @@ export function MemberPasswordForm({ member }: { member: Member }) {
     [pending, setPending] = useState(false);
   return (
     <form
-      className="mt-6 flex flex-col gap-4 border-t border-border pt-5"
+      className="border-border mt-6 flex flex-col gap-4 border-t pt-5"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget,
@@ -77,7 +77,7 @@ export function MemberPasswordForm({ member }: { member: Member }) {
           />
         </Field>
       </FieldGroup>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-muted-foreground text-xs">
         Use at least 12 characters. Share the credentials with this member
         privately.
       </p>

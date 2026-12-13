@@ -114,7 +114,7 @@ export function Onboarding({
         <div className="flex flex-col gap-3">
           <p className="eyebrow">Presidency onboarding</p>
           <h1 className="display-title">Set up as {title}</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             {step === "completing"
               ? "Completing onboarding…"
               : step === "schedule"
@@ -126,7 +126,7 @@ export function Onboarding({
       </div>
       {error && <ErrorMessage message={error} />}
       {step === "completing" ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-muted-foreground text-sm">
           Activating your availability…
         </p>
       ) : step === "schedule" ? (
@@ -214,7 +214,7 @@ export function Onboarding({
                         <span>
                           {i.firstName} {i.lastName}
                         </span>
-                        <span className="text-xs font-normal text-muted-foreground">
+                        <span className="text-muted-foreground text-xs font-normal">
                           {formatDate(i.start)} · {formatTime(i.start)}–
                           {formatTime(i.end)}
                         </span>

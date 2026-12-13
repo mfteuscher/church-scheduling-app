@@ -103,7 +103,7 @@ function CalendarMonth({
             {(index) => (
               <CalendarPrimitive.CalendarWeekday
                 index={index}
-                className="flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none"
+                className="text-muted-foreground flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal select-none"
               >
                 {shortWeekdays ? (state) => state.label.slice(0, 2) : undefined}
               </CalendarPrimitive.CalendarWeekday>

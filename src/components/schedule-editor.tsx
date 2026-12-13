@@ -176,14 +176,14 @@ export function ScheduleEditor({
                 changed();
               }}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Existing interviews keep their booked length.
             </p>
           </Field>
           <Accordion
             value={expanded}
             onValueChange={setExpanded}
-            className="max-w-none overflow-hidden rounded-xl border border-border"
+            className="border-border max-w-none overflow-hidden rounded-xl border"
           >
             {days.map((day) => {
               const label = WEEKDAYS.find(
@@ -198,7 +198,7 @@ export function ScheduleEditor({
                   >
                     <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
                       <span>{label}</span>
-                      <span className="order-3 col-span-2 min-w-0 truncate text-xs font-normal text-muted-foreground sm:order-none sm:col-span-1 sm:text-sm">
+                      <span className="text-muted-foreground order-3 col-span-2 min-w-0 truncate text-xs font-normal sm:order-none sm:col-span-1 sm:text-sm">
                         {rangeSummary(day.ranges)}
                       </span>
                       {day.ranges.length > 0 && (
@@ -209,7 +209,7 @@ export function ScheduleEditor({
                       )}
                     </span>
                   </AccordionTrigger>
-                  <AccordionContent className="border-t border-border px-2 py-5 min-[375px]:px-4 sm:px-6">
+                  <AccordionContent className="border-border border-t px-2 py-5 min-[375px]:px-4 sm:px-6">
                     <div className="flex flex-col gap-5">
                       {day.ranges.length === 0 ? (
                         <Empty className="p-3">
@@ -224,7 +224,7 @@ export function ScheduleEditor({
                         day.ranges.map((range, index) => (
                           <FieldGroup
                             key={range.key}
-                            className="@container grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
+                            className="@container grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:gap-3"
                           >
                             <Field
                               className="min-w-0"
@@ -263,7 +263,7 @@ export function ScheduleEditor({
                               />
                             </Field>
                             <span
-                              className="hidden pb-3 text-muted-foreground sm:block"
+                              className="text-muted-foreground hidden pb-3 sm:block"
                               aria-hidden="true"
                             >
                               –

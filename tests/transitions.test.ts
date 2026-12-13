@@ -315,7 +315,12 @@ it("resuming a saved schedule completes when only past or canceled interviews re
     },
     now,
   );
-  await bookings.edit({ token: canceled.token }, { action: "cancel" }, false, now);
+  await bookings.edit(
+    { token: canceled.token },
+    { action: "cancel" },
+    false,
+    now,
+  );
   const item = await incoming();
   await draft(item);
   expect(

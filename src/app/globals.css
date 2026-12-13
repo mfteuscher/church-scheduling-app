@@ -171,16 +171,16 @@
     @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8;
   }
   .eyebrow {
-    @apply text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground;
+    @apply text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase;
   }
   .display-title {
-    @apply font-serif text-3xl font-normal leading-tight tracking-tight sm:text-4xl;
+    @apply font-serif text-3xl leading-tight font-normal tracking-tight sm:text-4xl;
   }
   .section-title {
-    @apply font-serif text-xl font-normal leading-snug;
+    @apply font-serif text-xl leading-snug font-normal;
   }
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-background focus:p-3;
+    @apply focus:bg-background sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:p-3;
   }
   .booking-calendar {
     --cell-size: 2.5rem !important;
@@ -189,7 +189,7 @@
     min-height: 2.5rem;
   }
   .step-number {
-    @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-medium text-primary;
+    @apply bg-secondary text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium;
   }
 }
 

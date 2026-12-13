@@ -35,17 +35,15 @@ export async function fixture() {
       duration: 10,
     },
   ]);
-  await db
-    .insert(availability)
-    .values(
-      ["m1", "m2", "m3"].map((memberId) => ({
-        id: `a-${memberId}`,
-        memberId,
-        weekday: 1,
-        startMinute: 8 * 60,
-        endMinute: 9 * 60,
-      })),
-    );
+  await db.insert(availability).values(
+    ["m1", "m2", "m3"].map((memberId) => ({
+      id: `a-${memberId}`,
+      memberId,
+      weekday: 1,
+      startMinute: 8 * 60,
+      endMinute: 9 * 60,
+    })),
+  );
   return {
     db,
     client,

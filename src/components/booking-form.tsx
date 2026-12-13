@@ -189,7 +189,7 @@ export function BookingForm({
                     }
                   }}
                 />
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <p className="text-muted-foreground flex items-center gap-2 text-xs">
                   <Clock3 className="size-3.5" />
                   Mountain Time
                 </p>
@@ -201,7 +201,7 @@ export function BookingForm({
               >
                 <p className="text-sm font-medium">{dateLabel(activeDate)}</p>
                 {loading ? (
-                  <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <div className="text-muted-foreground flex min-h-40 items-center justify-center gap-2 text-sm">
                     <LoaderCircle className="size-4 animate-spin" />
                     Finding openings…
                   </div>
@@ -258,7 +258,7 @@ export function BookingForm({
           </CardHeader>
           <CardContent>
             <form onSubmit={submit} className="flex flex-col gap-6">
-              <div className="flex flex-col gap-3 rounded-md bg-secondary p-4 text-sm">
+              <div className="bg-secondary flex flex-col gap-3 rounded-md p-4 text-sm">
                 <p className="font-medium">
                   {slot
                     ? dateLabel(localDate(slot.start))
@@ -272,13 +272,13 @@ export function BookingForm({
                     </span>
                   </p>
                 )}
-                <p className="flex items-start gap-2 text-muted-foreground">
+                <p className="text-muted-foreground flex items-start gap-2">
                   <UserRound className="mt-0.5 size-4 shrink-0" />
                   {member
                     ? data.members.find((m) => m.id === member)?.name
                     : "Any available member"}
                 </p>
-                <p className="flex items-start gap-2 text-muted-foreground">
+                <p className="text-muted-foreground flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0" />
                   {location}
                 </p>

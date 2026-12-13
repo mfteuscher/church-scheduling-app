@@ -137,7 +137,7 @@ export function Dashboard({
       <div className="page-shell grid flex-1 gap-8 py-8 lg:grid-cols-[190px_minmax(0,1fr)] lg:py-10">
         <aside className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-full bg-secondary font-serif text-primary">
+            <span className="bg-secondary text-primary flex size-10 items-center justify-center rounded-full font-serif">
               {staff.name.charAt(0)}
             </span>
             <div className="min-w-0">
@@ -168,7 +168,7 @@ export function Dashboard({
               </Button>
             ))}
           </nav>
-          <div className="hidden text-xs text-muted-foreground lg:block">
+          <div className="text-muted-foreground hidden text-xs lg:block">
             {location}
             <br />
             Mountain Time
@@ -214,7 +214,7 @@ export function Dashboard({
           {!data && !error && (
             <p
               role="status"
-              className="flex items-center gap-2 text-muted-foreground"
+              className="text-muted-foreground flex items-center gap-2"
             >
               <LoaderCircle className="size-4 animate-spin" />
               Loading your dashboard…
@@ -412,7 +412,7 @@ export function Dashboard({
                       <Badge variant="secondary">Today</Badge>
                     )}
                   </h2>
-                  <div className="overflow-hidden rounded-xl border border-border bg-card">
+                  <div className="border-border bg-card overflow-hidden rounded-xl border">
                     {list
                       .filter((i) => localDate(i.start) === d)
                       .map((i, index) => (
@@ -427,15 +427,15 @@ export function Dashboard({
                             <p className="text-sm font-medium">
                               {formatTime(i.start)}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-muted-foreground text-xs">
                               until {formatTime(i.end)}
                             </p>
                           </div>
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <p className="break-words font-medium">
+                            <p className="font-medium break-words">
                               {i.firstName} {i.lastName}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-muted-foreground text-xs">
                               {i.hostName ||
                                 data.members.find((m) => m.id === i.memberId)
                                   ?.name}
@@ -468,7 +468,7 @@ export function Dashboard({
             <ScheduleEditor
               key={member.id}
               memberSelector={
-                <Field className="min-w-0 max-w-sm">
+                <Field className="max-w-sm min-w-0">
                   <FieldLabel htmlFor="scheduleMember">Schedule for</FieldLabel>
                   <MemberSelect
                     id="scheduleMember"
@@ -531,7 +531,7 @@ function StaffInterviewEditor({
   return (
     <div className="flex flex-col gap-4">
       {error && <ErrorMessage message={error} />}
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         {formatDate(interview.start)} · {formatTime(interview.start)}
       </p>
       <form
