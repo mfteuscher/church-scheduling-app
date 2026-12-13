@@ -57,3 +57,17 @@ An upcoming interview that an incoming position holder chooses to take over from
 
 **Cancellation Text Note**:
 An informational list of interviews canceled because they were not adopted during a handoff, reminding the presidency to text those attendees.
+
+## Proposed multi-presidency language
+
+**Organization** (org):
+A single presidency or bishopric in a stake, ward or branch, with its own roster and interview schedule.
+
+**Leadership position**:
+A stable host position within an organization, such as Bishop or 1st Counselor. The position persists when its holder changes or it becomes vacant.
+
+**Scheduler**:
+A person authorized to coordinate interviews and availability for a particular organization. The scheduling assignment does not itself make the person an interview host.
+
+**Meeting type**:
+An organization-defined scheduling category for an interview, such as Ministering Interview or Tithing Declaration.
