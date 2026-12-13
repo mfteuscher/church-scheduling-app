@@ -20,6 +20,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { TimePicker } from "@/components/ui/time-picker";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -221,18 +222,13 @@ export function ScheduleEditor({
                               >
                                 From
                               </FieldLabel>
-                              <Input
+                              <TimePicker
+                                field="start"
                                 id={`${prefix}-${range.key}-start`}
-                                aria-label={`${label} range ${index + 1} start`}
-                                aria-invalid={
-                                  invalidDay === day.weekday || undefined
-                                }
-                                type="time"
-                                step={60}
-                                required
+                                label={`${label} range ${index + 1} start`}
+                                invalid={invalidDay === day.weekday}
                                 value={range.start}
-                                onChange={(event) => {
-                                  const start = event.target.value;
+                                onValueChange={(start) => {
                                   changed();
                                   setDays((current) =>
                                     current.map((d) =>
@@ -268,18 +264,13 @@ export function ScheduleEditor({
                               >
                                 Until
                               </FieldLabel>
-                              <Input
+                              <TimePicker
+                                field="end"
                                 id={`${prefix}-${range.key}-end`}
-                                aria-label={`${label} range ${index + 1} end`}
-                                aria-invalid={
-                                  invalidDay === day.weekday || undefined
-                                }
-                                type="time"
-                                step={60}
-                                required
+                                label={`${label} range ${index + 1} end`}
+                                invalid={invalidDay === day.weekday}
                                 value={range.end}
-                                onChange={(event) => {
-                                  const end = event.target.value;
+                                onValueChange={(end) => {
                                   changed();
                                   setDays((current) =>
                                     current.map((d) =>

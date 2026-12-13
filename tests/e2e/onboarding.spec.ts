@@ -1,3 +1,4 @@
+import { pickTime } from "./time-picker";
 import { createHmac } from "node:crypto";
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 const origin = "http://127.0.0.1:4100";
@@ -91,8 +92,8 @@ test("saving availability skips empty adoption and activates the position immedi
   await page
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
-  await page.getByLabel("Monday range 1 start", { exact: true }).fill("18:00");
-  await page.getByLabel("Monday range 1 end", { exact: true }).fill("20:00");
+  await pickTime(page, "Monday range 1 start", "18:00");
+  await pickTime(page, "Monday range 1 end", "20:00");
   expect((await page.request.get("/api/staff")).status()).toBe(401);
   await page
     .getByRole("button", { name: "Complete onboarding", exact: true })

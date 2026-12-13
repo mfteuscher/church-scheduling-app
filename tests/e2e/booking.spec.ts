@@ -1,3 +1,4 @@
+import { pickTime } from "./time-picker";
 import { createHmac } from "node:crypto";
 import { test, expect, type BrowserContext } from "@playwright/test";
 const origin = "http://127.0.0.1:4100";
@@ -361,13 +362,13 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await page.getByRole("button", { name: "Availability", exact: true }).click();
   await page.getByLabel("Schedule for").selectOption("m2");
   const before = await (await page.request.get("/api/staff")).json();
-  await page.getByLabel("Monday range 1 start", { exact: true }).fill("08:00");
-  await page.getByLabel("Monday range 1 end", { exact: true }).fill("09:00");
+  await pickTime(page, "Monday range 1 start", "08:00");
+  await pickTime(page, "Monday range 1 end", "09:00");
   await page
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
-  await page.getByLabel("Monday range 2 start", { exact: true }).fill("18:00");
-  await page.getByLabel("Monday range 2 end", { exact: true }).fill("20:00");
+  await pickTime(page, "Monday range 2 start", "18:00");
+  await pickTime(page, "Monday range 2 end", "20:00");
   await page.getByRole("button", { name: /^Tuesday,/ }).click();
   await page
     .getByRole("button", { name: "Remove Tuesday range 1", exact: true })
@@ -405,7 +406,7 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await page.getByLabel("Schedule for").selectOption("m2");
   await expect(
     page.getByLabel("Monday range 2 end", { exact: true }),
-  ).toHaveValue("20:00");
+  ).toHaveText("08:00 PM");
   await page
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
@@ -421,8 +422,8 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await expect(
     page.getByLabel("Monday range 3 start", { exact: true }),
   ).toBeVisible();
-  await page.getByLabel("Monday range 3 start", { exact: true }).fill("18:30");
-  await page.getByLabel("Monday range 3 end", { exact: true }).fill("19:30");
+  await pickTime(page, "Monday range 3 start", "18:30");
+  await pickTime(page, "Monday range 3 end", "19:30");
   await page
     .getByRole("button", { name: "Save availability", exact: true })
     .click();
@@ -441,6 +442,10 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await pickTime(page, "Monday range 1 start", "00:05");
+  await expect(
+    page.getByLabel("Monday range 1 start", { exact: true }),
+  ).toHaveText("12:05 AM");
   const startBox = (await page
     .getByLabel("Monday range 1 start", { exact: true })
     .boundingBox())!;
