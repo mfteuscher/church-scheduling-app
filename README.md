@@ -115,7 +115,7 @@ Browser tests start the production build on port 4100 with a disposable database
 
 Unit/integration tests cover assignment, concurrent writes, overlap guards, cancellation, rollback, duration changes, date exceptions, time-zone behavior, calendar generation, and access roles. Browser tests cover booking through cancellation, dashboard access, admin roster/password management, username login/password changes without Google, and mobile layout.
 
-The agreed requirements are in [.scratch/interview-scheduling/spec.md](.scratch/interview-scheduling/spec.md); domain vocabulary is in [GLOSSARY.md](GLOSSARY.md).
+The agreed requirements are in [issue #1](https://github.com/mfteuscher/church-scheduling-app/issues/1). Domain vocabulary is in [GLOSSARY.md](GLOSSARY.md).
 
 ## References
 
