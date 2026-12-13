@@ -10,15 +10,15 @@ Before using ui-sdk, follow the ui-sdk skill if installed and read `node_modules
 
 ### Issue tracker
 
-Issues and specs live in `.scratch/<feature>/`. Read `docs/agents/issue-tracker.md` before creating, fetching, or updating tickets.
+Issues and specs live in GitHub Issues. Read `docs/agents/issue-tracker.md` before creating, fetching, or updating tickets.
 
 ### Triage labels
 
-Use the five default triage roles. Read `docs/agents/triage-labels.md` before assigning triage status.
+Use the five default GitHub triage labels. Read `docs/agents/triage-labels.md` before assigning triage status.
 
 ### Domain docs
 
-Single-context: root `GLOSSARY.md` and `docs/adr/`. Read `docs/agents/domain.md` before exploring the codebase.
+Single-context with root `GLOSSARY.md` and `docs/adr/`. Read `docs/agents/domain.md` before exploring the codebase.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
