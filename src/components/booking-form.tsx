@@ -24,10 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { MemberSelect } from "./member-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Separator } from "@/components/ui/separator";
 import { ErrorMessage, NoInterviews } from "./feedback";
@@ -150,27 +147,24 @@ export function BookingForm({
           <CardContent className="flex flex-col gap-6">
             <Field>
               <FieldLabel htmlFor="member">Meet with</FieldLabel>
-              <NativeSelect
+              <MemberSelect
                 id="member"
-                className="w-full"
                 value={member}
-                onChange={(e) => {
-                  setMember(e.target.value);
+                items={[
+                  { value: "", label: "Any available member" },
+                  ...data.members.map((m) => ({
+                    value: m.id,
+                    label: m.name + " · " + m.title,
+                  })),
+                ]}
+                onValueChange={(next) => {
+                  setMember(next);
                   setDate("");
                   setSelected("");
                   setError("");
                   setLoading(true);
                 }}
-              >
-                <NativeSelectOption value="">
-                  Any available member
-                </NativeSelectOption>
-                {data.members.map((m) => (
-                  <NativeSelectOption key={m.id} value={m.id}>
-                    {m.name} · {m.title}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              />
             </Field>
             <Separator />
             <div className="grid gap-6 xl:grid-cols-[auto_minmax(0,1fr)]">

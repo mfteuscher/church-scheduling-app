@@ -35,10 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { MemberSelect } from "./member-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 interface DashboardInterview extends Omit<
@@ -320,23 +317,21 @@ export function Dashboard({
                   <FieldLabel htmlFor="interviewScope">
                     Show interviews for
                   </FieldLabel>
-                  <NativeSelect
-                    className="w-full"
+                  <MemberSelect
                     id="interviewScope"
                     value={scope}
-                    onChange={(e) => setScope(e.target.value)}
-                  >
-                    <NativeSelectOption value="all">
-                      All presidency members
-                    </NativeSelectOption>
-                    {data.members
-                      .filter((m) => m.active)
-                      .map((m) => (
-                        <NativeSelectOption key={m.id} value={m.id}>
-                          {m.id === staff.memberId ? "My interviews" : m.name}
-                        </NativeSelectOption>
-                      ))}
-                  </NativeSelect>
+                    onValueChange={setScope}
+                    items={[
+                      { value: "all", label: "All presidency members" },
+                      ...data.members
+                        .filter((m) => m.active)
+                        .map((m) => ({
+                          value: m.id,
+                          label:
+                            m.id === staff.memberId ? "My interviews" : m.name,
+                        })),
+                    ]}
+                  />
                 </Field>
                 <ToggleGroup
                   value={[history ? "history" : "upcoming"]}
@@ -475,20 +470,14 @@ export function Dashboard({
               memberSelector={
                 <Field className="min-w-0 max-w-sm">
                   <FieldLabel htmlFor="scheduleMember">Schedule for</FieldLabel>
-                  <NativeSelect
-                    className="w-full"
+                  <MemberSelect
                     id="scheduleMember"
-                    value={activeMember}
-                    onChange={(e) => setScheduleMember(e.target.value)}
-                  >
-                    {data.members
+                    value={member.id}
+                    onValueChange={setScheduleMember}
+                    items={data.members
                       .filter((m) => m.active)
-                      .map((m) => (
-                        <NativeSelectOption key={m.id} value={m.id}>
-                          {m.name}
-                        </NativeSelectOption>
-                      ))}
-                  </NativeSelect>
+                      .map((m) => ({ value: m.id, label: m.name }))}
+                  />
                 </Field>
               }
               member={member}

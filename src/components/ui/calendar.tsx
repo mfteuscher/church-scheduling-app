@@ -5,23 +5,17 @@ import * as CalendarPrimitive from "@ui-sdk/react/calendar";
 import { cn } from "cn";
 
 import { buttonVariants, type Button } from "@/components/ui/button";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 function Calendar({
   className,
   months = 1,
   showOutsideDays = true,
-  captionLayout = "label",
   buttonVariant = "ghost",
   weekdayFormat,
   children,
   ...props
 }: React.ComponentProps<typeof CalendarPrimitive.Calendar> & {
-  captionLayout?: "label" | "dropdown";
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   return (
@@ -60,7 +54,6 @@ function Calendar({
               key={offset}
               offset={offset}
               months={months}
-              captionLayout={captionLayout}
               shortWeekdays={weekdayFormat === undefined}
             />
           ))}
@@ -73,12 +66,10 @@ function Calendar({
 function CalendarMonth({
   offset,
   months,
-  captionLayout,
   shortWeekdays,
 }: {
   offset: number;
   months: number;
-  captionLayout: "label" | "dropdown";
   shortWeekdays: boolean;
 }) {
   return (
@@ -90,12 +81,7 @@ function CalendarMonth({
         <>
           <caption className="mb-4">
             <div className="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
-              {captionLayout === "dropdown" && offset === 0 ? (
-                <span className="flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium">
-                  <CalendarDropdown kind="month" />
-                  <CalendarDropdown kind="year" />
-                </span>
-              ) : offset === 0 ? (
+              {offset === 0 ? (
                 <CalendarPrimitive.CalendarHeading
                   className={cn(
                     "text-sm font-medium select-none",
@@ -103,7 +89,7 @@ function CalendarMonth({
                   )}
                 />
               ) : null}
-              {months > 1 && captionLayout === "label" && (
+              {months > 1 && (
                 <span
                   aria-hidden="true"
                   className="text-sm font-medium select-none"
@@ -129,33 +115,6 @@ function CalendarMonth({
         </>
       )}
     </CalendarPrimitive.CalendarGrid>
-  );
-}
-
-function CalendarDropdown({ kind }: { kind: "month" | "year" }) {
-  const Select =
-    kind === "month"
-      ? CalendarPrimitive.CalendarMonthSelect
-      : CalendarPrimitive.CalendarYearSelect;
-
-  return (
-    <Select
-      aria-label={kind === "month" ? "Month" : "Year"}
-      className="absolute inset-0 bg-popover opacity-0"
-      render={(props, state) => (
-        <span className="relative rounded-(--cell-radius) border border-input has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50">
-          <select {...props} />
-          <span
-            aria-hidden="true"
-            className="flex h-6 items-center gap-1 rounded-(--cell-radius) pr-1 pl-1.5 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
-          >
-            {state.options.find((option) => option.value === state.value)
-              ?.label ?? state.value}
-            <ChevronDownIcon className="size-4" />
-          </span>
-        </span>
-      )}
-    />
   );
 }
 

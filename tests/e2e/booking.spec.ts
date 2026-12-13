@@ -175,6 +175,14 @@ test("mobile booking stays usable without horizontal overflow", async ({
   await expect(
     page.getByRole("button", { name: /minutes$/ }).first(),
   ).toBeVisible();
+  const member = page.getByRole("combobox", { name: "Meet with" });
+  await expect(member).toHaveText("Any available member");
+  await member.click();
+  await page.getByRole("option", { name: /James Second/ }).click();
+  await expect(member).toContainText("James Second");
+  await member.press("Enter");
+  await page.getByRole("option", { name: "Any available member" }).click();
+  await expect(member).toHaveText("Any available member");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -191,8 +199,14 @@ test("admin can edit availability and the roster through the dashboard forms", a
 }) => {
   await login(context);
   await page.goto("/dashboard");
+  const scope = page.getByRole("combobox", { name: "Show interviews for" });
+  await expect(scope).toHaveText("All presidency members");
+  await scope.click();
+  await page.getByRole("option", { name: "Peter Third" }).click();
+  await expect(scope).toHaveText("Peter Third");
   await page.getByRole("button", { name: "Availability", exact: true }).click();
-  await page.getByLabel("Schedule for").selectOption("m3");
+  await page.getByRole("combobox", { name: "Schedule for" }).click();
+  await page.getByRole("option", { name: "Peter Third" }).click();
   await page.getByLabel("Interview length (minutes)").fill("20");
   await page
     .getByRole("button", { name: "Save availability", exact: true })
@@ -369,7 +383,8 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await login(context);
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Availability", exact: true }).click();
-  await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("combobox", { name: "Schedule for" }).click();
+  await page.getByRole("option", { name: "James Second" }).click();
   await page.getByRole("button", { name: /^Monday,/ }).click();
   const before = await (await page.request.get("/api/staff")).json();
   await pickTime(page, "Monday range 1 start", "08:00");
@@ -414,7 +429,8 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   expect(saved.exceptions).toEqual(before.exceptions);
   await page.reload();
   await page.getByRole("button", { name: "Availability", exact: true }).click();
-  await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("combobox", { name: "Schedule for" }).click();
+  await page.getByRole("option", { name: "James Second" }).click();
   await page.getByRole("button", { name: /^Monday,/ }).click();
   await expect(
     page.getByLabel("Monday range 2 end", { exact: true }),
@@ -525,7 +541,8 @@ test("date picker selects days off with the keyboard and persists them", async (
   await login(context);
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Availability", exact: true }).click();
-  await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("combobox", { name: "Schedule for" }).click();
+  await page.getByRole("option", { name: "James Second" }).click();
   const picker = page.getByLabel("Unavailable date", { exact: true });
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
   const today = await page.evaluate(() =>
@@ -565,7 +582,8 @@ test("date picker selects days off with the keyboard and persists them", async (
   ).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Availability", exact: true }).click();
-  await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("combobox", { name: "Schedule for" }).click();
+  await page.getByRole("option", { name: "James Second" }).click();
   const saved = await (await page.request.get("/api/staff")).json();
   expect(saved.exceptions).toContainEqual(
     expect.objectContaining({ memberId: "m2", date: selected }),
