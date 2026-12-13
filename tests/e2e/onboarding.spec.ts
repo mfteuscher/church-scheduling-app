@@ -92,8 +92,8 @@ test("saving availability skips empty adoption and activates the position immedi
   await page
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
-  await pickTime(page, "Monday range 1 start", "18:00");
-  await pickTime(page, "Monday range 1 end", "20:00");
+  await pickTime(page, "Sunday range 1 start", "18:00");
+  await pickTime(page, "Sunday range 1 end", "20:00");
   expect((await page.request.get("/api/staff")).status()).toBe(401);
   await page
     .getByRole("button", { name: "Complete onboarding", exact: true })
@@ -110,7 +110,7 @@ test("saving availability skips empty adoption and activates the position immedi
     snapshot.availability.filter(
       (w: { memberId: string }) => w.memberId === snapshot.staff.memberId,
     ),
-  ).toMatchObject([{ weekday: 1, startMinute: 1080, endMinute: 1200 }]);
+  ).toMatchObject([{ weekday: 0, startMinute: 1080, endMinute: 1200 }]);
   expect(snapshot.notices).toHaveLength(0);
   expect(
     snapshot.members.find(

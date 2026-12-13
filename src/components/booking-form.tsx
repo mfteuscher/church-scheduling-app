@@ -178,6 +178,7 @@ export function BookingForm({
                 <Calendar
                   key={`${member}:${data.days[0] || today}`}
                   className="booking-calendar"
+                  weekStartsOn={0}
                   mode="single"
                   value={activeDate}
                   defaultMonth={activeDate.slice(0, 7)}

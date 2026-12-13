@@ -62,9 +62,7 @@ export function ScheduleEditor({
   const [duration, setDuration] = useState(String(member.duration));
   const [days, setDays] = useState(() => groupSchedule(availability));
   const [expanded, setExpanded] = useState<string[]>(() => [
-    String(
-      groupSchedule(availability).find((d) => d.ranges.length)?.weekday ?? 1,
-    ),
+    String(days.find((d) => d.ranges.length)?.weekday ?? days[0].weekday),
   ]);
   const [dates, setDates] = useState(exceptions.map((e) => e.date).sort());
   const [date, setDate] = useState(""),

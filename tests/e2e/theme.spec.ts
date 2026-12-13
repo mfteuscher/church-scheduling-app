@@ -100,7 +100,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       .getByRole("button", { name: "Availability", exact: true })
       .click();
     await page.getByLabel("Schedule for").selectOption("m2");
-    await page.getByLabel("Monday range 1 start", { exact: true }).waitFor();
+    await page.getByLabel("Sunday range 1 start", { exact: true }).waitFor();
     await check();
     await page.getByRole("button", { name: /^Tuesday,/ }).click();
     await check();

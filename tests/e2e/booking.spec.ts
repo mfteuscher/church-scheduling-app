@@ -33,6 +33,15 @@ test("anonymous booking, calendar export, admin conflict, rescheduling, and canc
   await expect(
     page.getByRole("button", { name: /minutes$/ }).first(),
   ).toBeVisible();
+  await expect(page.locator(".booking-calendar th")).toHaveText([
+    "Su",
+    "Mo",
+    "Tu",
+    "We",
+    "Th",
+    "Fr",
+    "Sa",
+  ]);
   await page.screenshot({
     path: "test-results/booking-desktop.png",
     fullPage: true,
@@ -361,10 +370,12 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Availability", exact: true }).click();
   await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("button", { name: /^Monday,/ }).click();
   const before = await (await page.request.get("/api/staff")).json();
   await pickTime(page, "Monday range 1 start", "08:00");
   await pickTime(page, "Monday range 1 end", "09:00");
   await page
+    .getByRole("region", { name: /^Monday,/ })
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
   await pickTime(page, "Monday range 2 start", "18:00");
@@ -404,10 +415,12 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
   await page.reload();
   await page.getByRole("button", { name: "Availability", exact: true }).click();
   await page.getByLabel("Schedule for").selectOption("m2");
+  await page.getByRole("button", { name: /^Monday,/ }).click();
   await expect(
     page.getByLabel("Monday range 2 end", { exact: true }),
   ).toHaveText("08:00 PM");
   await page
+    .getByRole("region", { name: /^Monday,/ })
     .getByRole("button", { name: "Add time range", exact: true })
     .click();
   await page.getByRole("button", { name: /^Wednesday,/ }).click();

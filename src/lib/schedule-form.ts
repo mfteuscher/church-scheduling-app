@@ -1,12 +1,12 @@
 /** Weekly editor values stay grouped in the UI and flatten only at the save boundary. */
 export const WEEKDAYS = [
+  { value: 0, label: "Sunday" },
   { value: 1, label: "Monday" },
   { value: 2, label: "Tuesday" },
   { value: 3, label: "Wednesday" },
   { value: 4, label: "Thursday" },
   { value: 5, label: "Friday" },
   { value: 6, label: "Saturday" },
-  { value: 0, label: "Sunday" },
 ] as const;
 export type ScheduleRange = { key: string; start: string; end: string };
 export type ScheduleDay = { weekday: number; ranges: ScheduleRange[] };
