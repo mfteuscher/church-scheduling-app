@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import { Plus, Trash2, Save, Calendar } from "lucide-react";
+import { Plus, Trash2, Save } from "lucide-react";
 import type { Availability, AvailabilityException, Member } from "@/db/schema";
 import { requestJson, messageFor } from "@/lib/client";
 import { localDate } from "@/lib/time";
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -375,20 +376,15 @@ export function ScheduleEditor({
               <FieldLabel htmlFor={`${prefix}-exception`}>
                 Unavailable date
               </FieldLabel>
-              <div className="relative min-w-0">
-                <Input
-                  id={`${prefix}-exception`}
-                  className="pr-9"
-                  type="date"
-                  min={today}
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                />
-                <Calendar
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-              </div>
+              <DatePicker
+                id={`${prefix}-exception`}
+                label="Unavailable date"
+                min={today}
+                today={today}
+                value={date}
+                unavailable={dates}
+                onValueChange={setDate}
+              />
             </Field>
             <Button
               variant="outline"

@@ -470,3 +470,72 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
     Math.abs(dateBox.y + dateBox.height - (addBox.y + addBox.height)),
   ).toBeLessThanOrEqual(1);
 });
+
+test("date picker selects days off with the keyboard and persists them", async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Availability", exact: true }).click();
+  await page.getByLabel("Schedule for").selectOption("m2");
+  const picker = page.getByLabel("Unavailable date", { exact: true });
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(
+      new Date(),
+    ),
+  );
+  const nextDay = new Date(`${today}T12:00:00`);
+  nextDay.setDate(nextDay.getDate() + 1);
+  const selected = new Intl.DateTimeFormat("en-CA").format(nextDay);
+  const selectedLabel = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(nextDay);
+  await picker.focus();
+  await page.keyboard.press("Enter");
+  const popup = page.getByRole("dialog", { name: "Unavailable date calendar" });
+  await expect(popup).toBeVisible();
+  await expect(
+    popup.getByRole("gridcell", { selected: false }).first(),
+  ).toBeVisible();
+  await expect(page.locator('[role="gridcell"]:focus')).toHaveCount(1);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(popup).not.toBeVisible();
+  await expect(picker).toBeFocused();
+  await expect(picker).not.toContainText("Pick a date");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(picker).toContainText("Pick a date");
+  await page
+    .getByRole("button", { name: "Save availability", exact: true })
+    .click();
+  await expect(
+    page.getByText("Availability saved.", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Availability", exact: true }).click();
+  await page.getByLabel("Schedule for").selectOption("m2");
+  const saved = await (await page.request.get("/api/staff")).json();
+  expect(saved.exceptions).toContainEqual(
+    expect.objectContaining({ memberId: "m2", date: selected }),
+  );
+  await picker.click();
+  await expect(popup).toBeVisible();
+  if (
+    !(await popup
+      .getByRole("gridcell", { name: selectedLabel, exact: true })
+      .count())
+  )
+    await popup
+      .getByRole("button", { name: "Next month", exact: true })
+      .click();
+  await expect(
+    popup.getByRole("gridcell", { name: selectedLabel, exact: true }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeFocused();
+});
