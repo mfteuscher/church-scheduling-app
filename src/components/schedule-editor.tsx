@@ -133,8 +133,14 @@ export function ScheduleEditor({
         <div className="flex items-end justify-between gap-3">
           {memberSelector}
           <Button type="submit" disabled={pending} className="h-11 max-sm:px-3">
-            <Save data-icon="inline-start" className="max-sm:hidden" />
-            {pending ? "Saving…" : "Save availability"}
+            <Save data-icon="inline-start" />
+            {pending ? (
+              "Saving…"
+            ) : (
+              <span>
+                Save<span className="max-sm:sr-only"> availability</span>
+              </span>
+            )}
           </Button>
         </div>
       )}
@@ -146,14 +152,14 @@ export function ScheduleEditor({
         </Alert>
       )}
       <Card className="[--card-spacing:--spacing(6)]">
-        <CardHeader>
+        <CardHeader className="max-sm:px-4">
           <CardTitle>Weekly availability</CardTitle>
           <CardDescription>
             Select a day, then add its time ranges. Repeats each week in
             Mountain Time.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        <CardContent className="flex flex-col gap-6 max-sm:px-4">
           <Field className="max-w-xs">
             <FieldLabel htmlFor={`${prefix}-duration`}>
               Interview length (minutes)
@@ -363,14 +369,14 @@ export function ScheduleEditor({
         </CardContent>
       </Card>
       <Card className="[--card-spacing:--spacing(6)]">
-        <CardHeader>
+        <CardHeader className="max-sm:px-4">
           <CardTitle>Days off</CardTitle>
           <CardDescription>
             Close a specific date without changing the weekly schedule. Existing
             interviews will be flagged.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-4 max-sm:px-4">
           <FieldGroup className="flex-row items-end">
             <Field className="min-w-0">
               <FieldLabel htmlFor={`${prefix}-exception`}>
@@ -423,7 +429,7 @@ export function ScheduleEditor({
           </div>
         </CardContent>
         {!memberSelector && (
-          <CardFooter>
+          <CardFooter className="max-sm:px-4">
             <Button type="submit" disabled={pending}>
               <Save data-icon="inline-start" />
               {pending

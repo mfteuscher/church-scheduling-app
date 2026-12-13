@@ -470,9 +470,16 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
     page.getByLabel("Monday range 1 start", { exact: true }),
   ).toHaveText("12:05 AM");
   const memberBox = (await page.getByLabel("Schedule for").boundingBox())!;
-  const saveBox = (await page
-    .getByRole("button", { name: "Save availability", exact: true })
-    .boundingBox())!;
+  const saveButton = page.getByRole("button", {
+    name: "Save availability",
+    exact: true,
+  });
+  await expect(saveButton.locator("svg")).toBeVisible();
+  await expect(saveButton.getByText("availability", { exact: true })).toHaveCSS(
+    "position",
+    "absolute",
+  );
+  const saveBox = (await saveButton.boundingBox())!;
   expect(saveBox.x).toBeGreaterThan(memberBox.x + memberBox.width);
   expect(saveBox.y).toBeCloseTo(memberBox.y, 0);
   expect(saveBox.height).toBe(memberBox.height);
