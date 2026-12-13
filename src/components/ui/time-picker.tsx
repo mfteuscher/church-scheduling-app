@@ -109,10 +109,13 @@ export function TimePicker({
       aria-description={value ? display : "Pick a time"}
       aria-invalid={invalid || undefined}
       type="button"
-      className="flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-md border border-input bg-card px-2 text-sm whitespace-nowrap tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-expanded:ring-2 aria-expanded:ring-ring"
+      className="flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-md border border-input bg-card px-1 @[18rem]:px-2 text-sm whitespace-nowrap tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-expanded:ring-2 aria-expanded:ring-ring"
     >
       {value ? display : "Pick time"}
-      <Clock3 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <Clock3
+        className="hidden size-4 shrink-0 text-muted-foreground @[18rem]:block"
+        aria-hidden
+      />
     </Trigger>
   );
   function pick(nextHour: number, nextMinute = minute) {

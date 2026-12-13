@@ -478,6 +478,11 @@ test("grouped schedule editor saves multiple ranges per day and validates collap
     const rect = card!.getBoundingClientRect();
     return { left: rect.left, right: rect.right };
   });
+  const removeBox = (await page
+    .getByRole("button", { name: "Remove Monday range 1", exact: true })
+    .boundingBox())!;
+  expect(removeBox.x).toBeGreaterThan(endBox.x + endBox.width);
+  expect(removeBox.y).toBeCloseTo(endBox.y, 0);
   expect(startBox.width).toBeGreaterThan(100);
   expect(endBox.x).toBeGreaterThan(startBox.x + startBox.width + 4);
   expect(startBox.x).toBeGreaterThanOrEqual(cardBox.left + 8);

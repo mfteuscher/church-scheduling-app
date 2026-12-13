@@ -192,7 +192,7 @@ export function ScheduleEditor({
                       )}
                     </span>
                   </AccordionTrigger>
-                  <AccordionContent className="border-t border-border px-4 py-5 sm:px-6">
+                  <AccordionContent className="border-t border-border px-2 py-5 min-[375px]:px-4 sm:px-6">
                     <div className="flex flex-col gap-5">
                       {day.ranges.length === 0 ? (
                         <Empty className="p-3">
@@ -207,7 +207,7 @@ export function ScheduleEditor({
                         day.ranges.map((range, index) => (
                           <FieldGroup
                             key={range.key}
-                            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
+                            className="@container grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
                           >
                             <Field
                               className="min-w-0"
@@ -291,7 +291,7 @@ export function ScheduleEditor({
                               type="button"
                               variant="ghost"
                               size="icon-lg"
-                              className="col-span-2 justify-self-end sm:col-span-1"
+                              className="max-sm:size-11"
                               aria-label={`Remove ${label} range ${index + 1}`}
                               onClick={() => {
                                 changed();
