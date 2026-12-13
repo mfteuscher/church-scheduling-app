@@ -3,15 +3,17 @@ import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { username } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
-import { getDb } from "@/db";
+import { databaseEnabled, getDb } from "@/db";
 import * as schema from "@/db/schema";
+import { applicationOrigin } from "./origin";
 import { accessForEmail } from "./access";
 let instance: ReturnType<typeof createAuth> | undefined;
 export function authConfigured() {
   return !!(
+    databaseEnabled() &&
     process.env.TURSO_DATABASE_URL &&
     process.env.BETTER_AUTH_SECRET &&
-    process.env.BETTER_AUTH_URL
+    applicationOrigin()
   );
 }
 export function getAuth() {
@@ -21,7 +23,7 @@ export function getAuth() {
 function createAuth() {
   return betterAuth({
     appName: "Quorum",
-    baseURL: process.env.BETTER_AUTH_URL!,
+    baseURL: applicationOrigin()!,
     secret: process.env.BETTER_AUTH_SECRET!,
     database: drizzleAdapter(getDb(), { provider: "sqlite", schema }),
     emailAndPassword: {

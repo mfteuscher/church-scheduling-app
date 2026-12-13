@@ -1,11 +1,28 @@
-import "./load-env";
-import { migrate } from "drizzle-orm/libsql/migrator";
 import { mkdir } from "node:fs/promises";
-import { getDb } from "../src/db";
-if (!process.env.TURSO_DATABASE_URL)
-  throw new Error("Set TURSO_DATABASE_URL before migrating.");
-if (process.env.TURSO_DATABASE_URL.startsWith("file:.data/"))
-  await mkdir(".data", { recursive: true });
-await migrate(getDb(), { migrationsFolder: "./drizzle" });
-console.log("Database migrations applied.");
-process.exit(0);
+import { databaseTarget, DatabaseConfigurationError } from "../src/db";
+import { migrateDatabase } from "../src/db/migrate";
+
+try {
+  if (process.argv.includes("--vercel-build")) {
+    if (!process.env.VERCEL || !process.env.VERCEL_ENV) {
+      throw new DatabaseConfigurationError(
+        "Enable Vercel system environment variables in Project Settings.",
+      );
+    }
+    if (process.env.VERCEL_ENV !== "production") process.exit(0);
+  } else if (!process.env.VERCEL) {
+    await import("./load-env");
+  }
+  const { url, token } = databaseTarget();
+  if (url.startsWith("file:.data/")) await mkdir(".data", { recursive: true });
+  await migrateDatabase(url, token);
+  console.log("Database migrations applied.");
+} catch (error) {
+  console.error(
+    error instanceof DatabaseConfigurationError
+      ? error.message
+      : "Database migration failed. Check the target configuration and migration files.",
+  );
+
+  process.exitCode = 1;
+}

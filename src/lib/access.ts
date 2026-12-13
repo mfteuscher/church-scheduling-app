@@ -8,12 +8,15 @@ export type Staff = {
   role: "admin" | "presidency";
   memberId: string | null;
 };
-export function isAdminEmail(email: string) {
+export function administratorEmails() {
   return (process.env.ADMIN_EMAILS || "")
     .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(email.trim().toLowerCase());
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAdminEmail(email: string) {
+  return administratorEmails().includes(email.trim().toLowerCase());
 }
 export async function accessForEmail(db: Database, email: string) {
   const normalized = email.toLowerCase().trim();

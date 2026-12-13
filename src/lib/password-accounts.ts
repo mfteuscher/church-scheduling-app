@@ -26,61 +26,70 @@ export async function provisionPasswordAccount(db: Database, input: unknown) {
       "Configure an approved administrator or presidency email first.",
       403,
     );
-  const password = await hashPassword(data.password);
-  await db.transaction(async (tx) => {
-    const [existing] = await tx
-      .select()
-      .from(user)
-      .where(eq(user.email, data.email));
-    const [taken] = await tx
-      .select()
-      .from(user)
-      .where(eq(user.username, data.username));
-    if (taken && taken.id !== existing?.id)
-      throw new AppError("That username is already in use.", 409);
-    const id = existing?.id || randomUUID(),
-      now = new Date();
-    if (existing)
-      await tx
-        .update(user)
-        .set({
-          username: data.username,
-          displayUsername: data.username,
-          emailVerified: true,
-          updatedAt: now,
-        })
-        .where(eq(user.id, id));
-    else
-      await tx.insert(user).values({
-        id,
-        name: data.name,
-        email: data.email,
+  const passwordHash = await hashPassword(data.password);
+  await db.transaction((tx) => savePasswordAccount(tx, data, passwordHash));
+  return { username: data.username };
+}
+
+export async function savePasswordAccount(
+  tx: Parameters<Parameters<Database["transaction"]>[0]>[0],
+  data: Pick<
+    z.infer<typeof passwordAccountInput>,
+    "email" | "name" | "username"
+  >,
+  passwordHash: string,
+) {
+  const [existing] = await tx
+    .select()
+    .from(user)
+    .where(eq(user.email, data.email));
+  const [taken] = await tx
+    .select()
+    .from(user)
+    .where(eq(user.username, data.username));
+  if (taken && taken.id !== existing?.id)
+    throw new AppError("That username is already in use.", 409);
+  const id = existing?.id || randomUUID(),
+    now = new Date();
+  if (existing)
+    await tx
+      .update(user)
+      .set({
         username: data.username,
         displayUsername: data.username,
         emailVerified: true,
-        createdAt: now,
         updatedAt: now,
-      });
-    const [credential] = await tx
-      .select()
-      .from(account)
-      .where(and(eq(account.userId, id), eq(account.providerId, "credential")));
-    if (credential)
-      await tx
-        .update(account)
-        .set({ password, updatedAt: now })
-        .where(eq(account.id, credential.id));
-    else
-      await tx.insert(account).values({
-        id: randomUUID(),
-        accountId: id,
-        userId: id,
-        providerId: "credential",
-        password,
-        createdAt: now,
-        updatedAt: now,
-      });
-    await tx.delete(session).where(eq(session.userId, id));
-  });
-  return { username: data.username };
+      })
+      .where(eq(user.id, id));
+  else
+    await tx.insert(user).values({
+      id,
+      name: data.name,
+      email: data.email,
+      username: data.username,
+      displayUsername: data.username,
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  const [credential] = await tx
+    .select()
+    .from(account)
+    .where(and(eq(account.userId, id), eq(account.providerId, "credential")));
+  if (credential)
+    await tx
+      .update(account)
+      .set({ password: passwordHash, updatedAt: now })
+      .where(eq(account.id, credential.id));
+  else
+    await tx.insert(account).values({
+      id: randomUUID(),
+      accountId: id,
+      userId: id,
+      providerId: "credential",
+      password: passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    });
+  await tx.delete(session).where(eq(session.userId, id));
 }

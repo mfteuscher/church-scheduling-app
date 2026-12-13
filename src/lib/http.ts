@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { applicationOrigin } from "./origin";
 import { AppError } from "./errors";
 export function json(data: unknown, status = 200) {
   return Response.json(data, {
@@ -45,9 +46,7 @@ export async function endpoint(fn: () => Promise<Response>) {
 }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const expected = process.env.BETTER_AUTH_URL
-    ? new URL(process.env.BETTER_AUTH_URL).origin
-    : new URL(request.url).origin;
+  const expected = applicationOrigin() ?? new URL(request.url).origin;
   if (origin !== expected)
     throw new AppError("Request origin is not allowed.", 403);
 }

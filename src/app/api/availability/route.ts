@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getDb } from "@/db";
+import { databaseEnabled, getDb } from "@/db";
 import { createSchedulingService } from "@/lib/service";
 import { assignMember, slotsForDate } from "@/lib/scheduling";
 import { addDays, localDate } from "@/lib/time";
@@ -9,7 +9,7 @@ import { endpoint, json } from "@/lib/http";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   return endpoint(async () => {
-    if (!process.env.TURSO_DATABASE_URL)
+    if (!databaseEnabled() || !process.env.TURSO_DATABASE_URL)
       return json({ members: [], days: [], slots: [] });
     const search = new URL(request.url).searchParams;
     const date = search.get("date");

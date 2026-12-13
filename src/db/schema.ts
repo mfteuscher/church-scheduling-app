@@ -185,3 +185,11 @@ export const cancellationNotices = sqliteTable("cancellation_notices", {
   contactedAt: integer("contacted_at"),
 });
 export type Invitation = typeof invitations.$inferSelect;
+
+export const installation = sqliteTable(
+  "installation",
+  {
+    id: integer("id").primaryKey(),
+  },
+  (t) => [check("installation_singleton", sql`${t.id} = 1`)],
+);

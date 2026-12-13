@@ -36,6 +36,13 @@
       "when": 1796584861610,
       "tag": "0004_presidency_transitions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797183734444,
+      "tag": "0005_installation",
+      "breakpoints": true
     }
   ]
 }

@@ -8,18 +8,35 @@ export function connectDatabase(url: string, authToken?: string) {
 }
 export type Database = ReturnType<typeof connectDatabase>["db"];
 let connection: ReturnType<typeof connectDatabase> | undefined;
-export function getDb() {
-  if (!process.env.TURSO_DATABASE_URL)
-    throw new Error("Database is not configured.");
+export function databaseEnabled() {
+  return !process.env.VERCEL || process.env.VERCEL_ENV === "production";
+}
+
+export class DatabaseConfigurationError extends Error {}
+
+export function databaseTarget() {
+  if (!databaseEnabled()) {
+    throw new DatabaseConfigurationError(
+      "Database access is disabled on previews.",
+    );
+  }
+  const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: token } = process.env;
   if (
     process.env.VERCEL &&
-    !process.env.TURSO_DATABASE_URL.startsWith("libsql://") &&
-    !process.env.TURSO_DATABASE_URL.startsWith("https://")
+    (!url || !/^libsql:\/\/|^https:\/\//.test(url) || !token)
   ) {
-    throw new Error("Vercel requires a remote Turso database.");
+    throw new DatabaseConfigurationError(
+      "Connect a Turso database to the Vercel production environment.",
+    );
   }
-  return (connection ??= connectDatabase(
-    process.env.TURSO_DATABASE_URL,
-    process.env.TURSO_AUTH_TOKEN,
-  )).db;
+  if (!url)
+    throw new DatabaseConfigurationError(
+      "Set TURSO_DATABASE_URL before accessing the database.",
+    );
+  return { url, token };
+}
+
+export function getDb() {
+  const { url, token } = databaseTarget();
+  return (connection ??= connectDatabase(url, token)).db;
 }
